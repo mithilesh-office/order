@@ -1,19 +1,29 @@
-import { DELIVERY_CHARGES} from "../constants/deliveryCharges.js";
+import { DELIVERY_CHARGES } from "../constants/deliveryCharges.js";
 
- class PricingService {
+export default class PricingService {
 
-    calculateSubtotal(items) {
-
-    let subtotal = 0;
-     for (let i = 0; i < items.length; i++) {
-      subtotal += items[i].price * items[i].quantity;
-    }
-    return subtotal;
+    constructor(discountService) {
+        this.discountService = discountService;
     }
 
-    getDeliveryCharge(type) {
-        return DELIVERY_CHARGES[type] || 0;
+    calculate(order) {
+
+        let subtotal = 0;
+        for (let i = 0; i < order.items.length; i++) {
+         subtotal += order.items[i].price * order.items[i].quantity;
+        }
+
+        const deliveryCharge = DELIVERY_CHARGES[ order.deliveryType ] || 0;
+
+        const discount = this.discountService.calculate(subtotal);
+
+        const finalAmount = subtotal - discount + deliveryCharge;
+
+        return {
+            subtotal,
+            discount,
+            deliveryCharge,
+            finalAmount
+        };
     }
 }
-
-export default PricingService;

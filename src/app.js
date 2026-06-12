@@ -6,17 +6,12 @@ import OrderService from "./services/OrderService.js";
 
 
 const repository = OrderRepositoryFactory.create(  "MEMORY" );
-
-const pricingService = new PricingService();
-const discountService = new DiscountService();
 const auditService =new AuditService();
 
-const orderService = new OrderService(
-        repository,
-        pricingService,
-        discountService,
-        auditService
-    );
+const discountService = new DiscountService();
+
+const pricingService =  new PricingService( discountService );
+const orderService = new OrderService( repository, pricingService, auditService);
 
 const order = {
     id: 1001,

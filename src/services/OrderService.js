@@ -2,28 +2,22 @@ import { orderSchema  } from "../validators/orderSchema.js";
 
 class OrderService {
 
-    constructor( repository,pricingService, discountService, auditService) {
+    constructor( repository,pricingService, auditService) {
         this.repository = repository;
         this.pricingService = pricingService;
-        this.discountService = discountService;
         this.auditService = auditService;
     }
 
     createOrder(order) {
 
-        const validatedOrder = orderSchema.parse(order);
-        const subtotal = this.pricingService.calculateSubtotal(validatedOrder.items);
-        const deliveryCharge =this.pricingService.getDeliveryCharge(validatedOrder.deliveryType);
-        const discount = this.discountService.calculate(subtotal);
-        const finalAmount = subtotal - discount + deliveryCharge;
+     const validatedOrder = orderSchema.parse(order);
+     const pricing = this.pricingService.calculate(validatedOrder);
+     const savedOrder = {
 
-        const savedOrder = {
-            ...validatedOrder,
-            subtotal,
-            discount,
-            deliveryCharge,
-            finalAmount
-        };
+      ...validatedOrder,
+      ...pricing
+     
+    };
 
         this.repository.save(savedOrder);
         this.auditService.log( "ORDER_CREATED",savedOrder.id );
@@ -39,19 +33,14 @@ class OrderService {
     }
       
     updateOrder(order){
-        const validatedOrder  = orderSchema.parse(order);
-        const subtotal = this.pricingService.calculateSubtotal(validatedOrder.items);
-        const deliveryCharge =this.pricingService.getDeliveryCharge(validatedOrder.deliveryType);
-        const discount = this.discountService.calculate(subtotal);
-        const finalAmount = subtotal - discount + deliveryCharge; 
+     const validatedOrder = orderSchema.parse(order);
+     const pricing = this.pricingService.calculate(validatedOrder);
+     const savedOrder = {
 
-        const savedOrder = {
-            ...validatedOrder,
-            subtotal,
-            deliveryCharge,
-            discount, 
-            finalAmount
-        }
+      ...validatedOrder,
+      ...pricing
+     
+    };
 
         this.repository.updateOrder(savedOrder)
         this.auditService.log("ORDER_UPDATED" , savedOrder.id);
